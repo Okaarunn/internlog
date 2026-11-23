@@ -38,7 +38,7 @@
                 </div>
                 <p class="text-sm text-gray-600">
                     Fokus operasional harian: mencatat dan memvalidasi absensi, memutuskan izin, dan melihat laporan.
-                    Data peserta dan departemen hanya dapat dilihat.
+                    Data peserta dapat diedit dan dihapus, departemen hanya dapat dilihat.
                 </p>
             </div>
         </div>

@@ -8,6 +8,7 @@ class Capabilities
     public const DEPARTMENT_MANAGE = 'department.manage';
 
     public const INTERN_VIEW = 'intern.view';
+    public const INTERN_CREATE = 'intern.create';
     public const INTERN_MANAGE = 'intern.manage';
 
     public const ABSENCE_VIEW = 'absence.view';
@@ -24,6 +25,7 @@ class Capabilities
         self::DEPARTMENT_VIEW,
         self::DEPARTMENT_MANAGE,
         self::INTERN_VIEW,
+        self::INTERN_CREATE,
         self::INTERN_MANAGE,
         self::ABSENCE_VIEW,
         self::ABSENCE_MANAGE,
@@ -41,7 +43,8 @@ class Capabilities
         self::DEPARTMENT_VIEW => 'Lihat departemen',
         self::DEPARTMENT_MANAGE => 'Kelola departemen',
         self::INTERN_VIEW => 'Lihat peserta',
-        self::INTERN_MANAGE => 'Kelola peserta',
+        self::INTERN_CREATE => 'Tambah peserta',
+        self::INTERN_MANAGE => 'Kelola peserta (edit/hapus)',
         self::ABSENCE_VIEW => 'Lihat absensi',
         self::ABSENCE_MANAGE => 'Kelola absensi',
         self::PERMISSION_VIEW => 'Lihat izin',

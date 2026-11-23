@@ -105,8 +105,10 @@ Route::middleware(['admin.auth', 'prevent.back'])->group(function () {
     Route::middleware('capability:intern.view')->group(function () {
         Route::get('/admin/intern', [InternController::class, 'index'])->name('admin.intern');
     });
-    Route::middleware('capability:intern.manage')->group(function () {
+    Route::middleware('capability:intern.create')->group(function () {
         Route::post('/admin/intern', [InternController::class, 'store'])->name('admin.intern.store');
+    });
+    Route::middleware('capability:intern.manage')->group(function () {
         Route::put('/admin/intern/{id}', [InternController::class, 'update'])->name('admin.intern.update');
         Route::delete('/admin/intern/{id}', [InternController::class, 'destroy'])->name('admin.intern.destroy');
     });

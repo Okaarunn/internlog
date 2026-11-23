@@ -182,4 +182,41 @@ class AbsenceManagementTest extends TestCase
 
         $this->assertEquals('terlambat', $absence->fresh()->status);
     }
+
+    public function test_tombol_aksi_dan_modal_absensi_terkait_dengan_id_yang_sesuai(): void
+    {
+        $this->actingAs($this->admin, 'admins');
+
+        // Absensi 1: Menunggu validasi (tombol Edit)
+        $absenMenunggu = Absence::create([
+            'intern_id' => $this->intern->id,
+            'date' => '2026-05-19',
+            'status' => 'terlambat',
+            'validation_status' => 'menunggu',
+        ]);
+
+        // Absensi 2: Sudah divalidasi (tombol Lihat)
+        $absenDitolak = Absence::create([
+            'intern_id' => $this->intern->id,
+            'date' => '2026-05-20',
+            'status' => 'alpha',
+            'validation_status' => 'ditolak',
+        ]);
+
+        $response = $this->get(route('admin.absence'));
+        $response->assertStatus(200);
+
+        // Keduanya harus mengarah ke edit-absence-modal-[id], TIDAK boleh view-absence-modal-[id]
+        $response->assertDontSee('view-absence-modal-');
+        $response->assertSee("data-modal-target=\"edit-absence-modal-{$absenMenunggu->id}\"", false);
+        $response->assertSee("data-modal-toggle=\"edit-absence-modal-{$absenMenunggu->id}\"", false);
+        $response->assertSee("id=\"edit-absence-modal-{$absenMenunggu->id}\"", false);
+
+        $response->assertSee("data-modal-target=\"edit-absence-modal-{$absenDitolak->id}\"", false);
+        $response->assertSee("data-modal-toggle=\"edit-absence-modal-{$absenDitolak->id}\"", false);
+        $response->assertSee("id=\"edit-absence-modal-{$absenDitolak->id}\"", false);
+
+        // Absen ditolak (Lihat) memiliki tombol Tutup
+        $response->assertSee("data-modal-hide=\"edit-absence-modal-{$absenDitolak->id}\"", false);
+    }
 }

@@ -8,7 +8,7 @@
                 <p class="text-sm text-gray-400">Mengelola data dan akun magang peserta</p>
             </div>
 
-            @can_do(\App\Support\Capabilities::INTERN_MANAGE)
+            @can_do(\App\Support\Capabilities::INTERN_CREATE)
                 <button data-modal-target="create-intern-modal" data-modal-toggle="create-intern-modal" type="button"
                     class="text-white bg-blue-600 box-border border border-transparent hover:bg-blue-700 shadow-xs font-medium leading-5 rounded-base text-sm px-4 py-2.5 focus:outline-none flex items-center justify-center gap-1 cursor-pointer">
                     <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24"
@@ -109,7 +109,7 @@
                                 </span>
                             </td>
                             <td class="px-6 py-4 whitespace-nowrap">
-                                {{ $intern->start_date->format('d/m/Y') }} â€” {{ $intern->end_date->format('d/m/Y') }}
+                                {{ $intern->start_date->format('d/m/Y') }} &mdash; {{ $intern->end_date->format('d/m/Y') }}
                             </td>
                             <td class="px-6 py-4">
                                 <div class="flex justify-center gap-3">
@@ -271,7 +271,7 @@
                                         <label class="block mb-1 text-xs font-semibold text-heading">Password</label>
                                         <input type="password" name="password"
                                             class="w-full bg-neutral-secondary-medium border border-default-medium rounded-md text-sm px-3 py-2"
-                                            placeholder="â€¢â€¢â€¢â€¢â€¢â€¢â€¢â€¢">
+                                            placeholder="••••••••">
                                         <span class="text-xs text-gray-400">*Kosongkan jika tidak dirubah</span>
                                     </div>
 
@@ -332,7 +332,7 @@
     </div>
 
     {{-- modal create --}}
-    @can_do(\App\Support\Capabilities::INTERN_MANAGE)
+    @can_do(\App\Support\Capabilities::INTERN_CREATE)
         <x-create-modal id="create-intern-modal" title="Tambah Peserta Magang" method="POST" :action="route('admin.intern.store')"
             maxWidth="lg">
         <x-slot:body>

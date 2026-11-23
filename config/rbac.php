@@ -12,14 +12,15 @@ return [
 
         /*
         | Admin handles the day to day attendance work: recording absences and
-        | deciding permission requests, which is the same queue. Participant and
-        | department data are readable but not editable, and account management
-        | stays with superadmin.
+        | deciding permission requests, which is the same queue. Participant
+        | data can be edited/deleted, but adding participants and departments
+        | stays with superadmin. Account management stays with superadmin.
         */
         'admin' => [
             'label' => 'Admin',
             'capabilities' => [
                 Capabilities::INTERN_VIEW,
+                Capabilities::INTERN_MANAGE,
                 Capabilities::ABSENCE_VIEW,
                 Capabilities::ABSENCE_MANAGE,
                 Capabilities::PERMISSION_VIEW,

@@ -109,6 +109,10 @@
                                 'ditolak' => 'bg-red-100 text-red-600',
                                 default => 'bg-gray-100 text-gray-600',
                             };
+
+                            $canEditAbsence =
+                                $absence->validation_status === 'menunggu' &&
+                                auth('admins')->user()?->can_do(\App\Support\Capabilities::ABSENCE_MANAGE);
                         @endphp
                         <tr>
                             <td class="px-6 py-4">{{ $absence->date->format('d/m/Y') }}</td>
@@ -145,27 +149,17 @@
                             </td>
 
 
-                            <td class="px-6 py-4 text-blue-500">
-                                @if ($absence->validation_status === 'menunggu' && auth('admins')->user()?->can_do(\App\Support\Capabilities::ABSENCE_MANAGE))
-                                    <button type="button" data-modal-target="edit-absence-modal-{{ $absence->id }}"
-                                        data-modal-toggle="edit-absence-modal-{{ $absence->id }}"
-                                        class="text-blue-600 hover:text-blue-800 font-medium cursor-pointer">Edit</button>
-                                @else
-                                    <button type="button" data-modal-target="view-absence-modal-{{ $absence->id }}"
-                                        data-modal-toggle="view-absence-modal-{{ $absence->id }}"
-                                        class="text-gray-600 hover:text-gray-900 font-medium cursor-pointer">Lihat</button>
-                                @endif
+                            <td class="px-6 py-4">
+                                <button type="button" data-modal-target="edit-absence-modal-{{ $absence->id }}"
+                                    data-modal-toggle="edit-absence-modal-{{ $absence->id }}"
+                                    class="{{ $canEditAbsence ? 'text-blue-600 hover:text-blue-800' : 'text-gray-600 hover:text-gray-900' }} font-medium cursor-pointer">
+                                    {{ $canEditAbsence ? 'Edit' : 'Lihat' }}
+                                </button>
                             </td>
 
 
 
                         </tr>
-
-                        @php
-                            $canEditAbsence =
-                                $absence->validation_status === 'menunggu' &&
-                                auth('admins')->user()?->can_do(\App\Support\Capabilities::ABSENCE_MANAGE);
-                        @endphp
 
                         <x-edit-modal id="edit-absence-modal-{{ $absence->id }}" title="Detail Kehadiran"
                             method="PUT" :action="route('admin.absence.update', $absence->id)">

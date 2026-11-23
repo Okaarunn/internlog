@@ -123,6 +123,55 @@ class RbacTest extends TestCase
         ]);
     }
 
+    public function test_admin_biasa_bisa_mengedit_dan_menghapus_peserta_tetapi_tidak_bisa_menambah(): void
+    {
+        $staff = $this->createStaffAdmin();
+        $intern = $this->createIntern();
+        $internTarget = $this->createIntern([
+            'name' => 'Peserta Dihapus',
+            'username' => 'hapuspeserta',
+            'nin' => '3516102906240088',
+            'phone' => '089681117988',
+        ]);
+
+        $this->actingAs($staff, 'admins');
+
+        // Pastikan di halaman manajemen peserta tombol aksi edit/hapus tampil dan tombol tambah tidak tampil
+        $response = $this->get(route('admin.intern'));
+        $response->assertOk();
+        $response->assertDontSee('Tambah Peserta');
+        $response->assertDontSee('Hanya lihat');
+        $response->assertSee("edit-intern-modal-{$intern->id}");
+        $response->assertSee("delete-intern-modal-{$intern->id}");
+
+        // Admin biasa berhasil mengedit peserta
+        $this->put(route('admin.intern.update', $intern->id), [
+            'department_id' => $intern->department_id,
+            'nin'           => $intern->nin,
+            'name'          => 'Attius Andrew Updated By Staff',
+            'gender'        => 'laki-laki',
+            'address'       => 'Jl. Baru Saja Pindah No. 10',
+            'phone'         => $intern->phone,
+            'start_date'    => '2026-05-01',
+            'end_date'      => '2026-05-31',
+            'username'      => $intern->username,
+            'password'      => '',
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('interns', [
+            'id' => $intern->id,
+            'name' => 'Attius Andrew Updated By Staff',
+            'address' => 'Jl. Baru Saja Pindah No. 10',
+        ]);
+
+        // Admin biasa berhasil menghapus peserta
+        $this->delete(route('admin.intern.destroy', $internTarget->id))->assertRedirect();
+
+        $this->assertDatabaseMissing('interns', [
+            'id' => $internTarget->id,
+        ]);
+    }
+
     public function test_superadmin_bisa_membuat_admin_baru_dengan_role_admin(): void
     {
         $superadmin = $this->createAdmin();
