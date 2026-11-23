@@ -5,7 +5,8 @@
     <div class="flex items-center justify-between">
 
         {{-- icon kiri --}}
-        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background-color: {{ $bgColor }}">
+        <div class="w-10 h-10 rounded-xl flex items-center justify-center" style="background-color: {{ $bgColor }}"
+            aria-hidden="true">
             <span style="color: {{ $color }}">
                 {!! $icon !!}
             </span>

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Absence;
 use App\Models\PermissionRequest;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class PermissionManagementController extends Controller
 {
@@ -66,5 +67,18 @@ class PermissionManagementController extends Controller
             ->success('Data perizinan berhasil diupdate.');
 
         return redirect()->back();
+    }
+
+    public function downloadAttachment($id)
+    {
+        $permission = PermissionRequest::findOrFail($id);
+
+        abort_unless($permission->hasAttachment(), 404);
+        abort_unless(Storage::disk('local')->exists($permission->attachment_path), 404);
+
+        return Storage::disk('local')->download(
+            $permission->attachment_path,
+            $permission->attachment_name ?: basename($permission->attachment_path)
+        );
     }
 }

@@ -23,13 +23,36 @@ class PermissionRequest extends Model
         'reason',
         'status',
         'approved_at',
+        'attachment_path',
+        'attachment_name',
+        'attachment_mime',
+        'attachment_size',
     ];
 
     protected $casts = [
         'approved_at' => 'datetime',
         'start_date' => 'date',
         'end_date' => 'date',
+        'attachment_size' => 'integer',
     ];
+
+    public function hasAttachment(): bool
+    {
+        return filled($this->attachment_path);
+    }
+
+    public function attachmentSizeLabel(): string
+    {
+        $bytes = (int) $this->attachment_size;
+
+        if ($bytes <= 0) {
+            return '-';
+        }
+
+        return $bytes >= 1024 * 1024
+            ? number_format($bytes / 1024 / 1024, 1, ',', '.') . ' MB'
+            : number_format($bytes / 1024, 0, ',', '.') . ' KB';
+    }
 
     public function intern(): BelongsTo
     {

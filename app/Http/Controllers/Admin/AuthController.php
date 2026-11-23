@@ -79,16 +79,19 @@ class AuthController extends Controller
     public function login(Request $request)
     {
         // validation request
-        $request->validate([
+        $rules = [
             'username' => 'required',
             'password' => 'required',
-            'g-recaptcha-response' => 'required'
-        ]);
+        ];
 
+        if (config('services.recaptcha.secret_key')) {
+            $rules['g-recaptcha-response'] = 'required';
+        }
 
+        $request->validate($rules);
 
-        // Verify reCAPTCHA
-        if (!$this->verifyRecaptcha($request->input('g-recaptcha-response'))) {
+        // Verify reCAPTCHA if secret key is configured
+        if (config('services.recaptcha.secret_key') && !$this->verifyRecaptcha($request->input('g-recaptcha-response'))) {
             return redirect()->route('admin-login.show')->with('failed', 'Verifikasi reCAPTCHA gagal. Silakan coba lagi.');
         }
 

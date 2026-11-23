@@ -52,6 +52,20 @@ abstract class TestCase extends BaseTestCase
             'name'     => 'Jeremiah Isaiah',
             'username' => 'yeremia',
             'password' => bcrypt('adminyeremia'),
+            // Full access keeps the pre-RBAC management tests meaningful.
+            'role'     => Admin::ROLE_SUPERADMIN,
+        ];
+
+        return Admin::create(array_merge($defaultAttributes, $attributes));
+    }
+
+    protected function createStaffAdmin(array $attributes = []): Admin
+    {
+        $defaultAttributes = [
+            'name'     => 'Petugas Absensi',
+            'username' => 'petugas',
+            'password' => bcrypt('petugas123'),
+            'role'     => Admin::ROLE_ADMIN,
         ];
 
         return Admin::create(array_merge($defaultAttributes, $attributes));

@@ -10,7 +10,8 @@
         {{-- filter --}}
         <div class="bg-white rounded-xl w-full shadow-sm p-4 mb-6 border border-gray-100">
             <div class="flex items-start gap-2 text-gray-600 mb-3">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                    aria-hidden="true">
                     <path fill="none" stroke="#145EFC" stroke-width="1.5"
                         d="M19 3H5c-1.414 0-2.121 0-2.56.412S2 4.488 2 5.815v.69c0 1.037 0 1.556.26 1.986s.733.698 1.682 1.232l2.913 1.64c.636.358.955.537 1.183.735c.474.411.766.895.898 1.49c.064.284.064.618.064 1.285v2.67c0 .909 0 1.364.252 1.718c.252.355.7.53 1.594.88c1.879.734 2.818 1.101 3.486.683S15 19.452 15 17.542v-2.67c0-.666 0-1 .064-1.285a2.68 2.68 0 0 1 .899-1.49c.227-.197.546-.376 1.182-.735l2.913-1.64c.948-.533 1.423-.8 1.682-1.23c.26-.43.26-.95.26-1.988v-.69c0-1.326 0-1.99-.44-2.402C21.122 3 20.415 3 19 3Z" />
                 </svg>
@@ -29,7 +30,7 @@
 
                 {{-- Search Input (Berdasarkan Nama/NIN) --}}
                 <div class="relative w-full ">
-                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
+                    <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none" aria-hidden="true">
                         <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
@@ -71,7 +72,7 @@
 
 
         {{-- table --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
             <table class="w-full text-sm text-left">
                 <thead class="bg-gray-50 text-gray-500 uppercase text-xs table-fixed">
                     <tr>
@@ -144,21 +145,27 @@
                             </td>
 
 
-                            <td class="px-6 py-4 text-blue-500 cursor-pointer">
-                                @if ($absence->validation_status === 'menunggu')
+                            <td class="px-6 py-4 text-blue-500">
+                                @if ($absence->validation_status === 'menunggu' && auth('admins')->user()?->can_do(\App\Support\Capabilities::ABSENCE_MANAGE))
                                     <button type="button" data-modal-target="edit-absence-modal-{{ $absence->id }}"
                                         data-modal-toggle="edit-absence-modal-{{ $absence->id }}"
-                                        class="text-blue-500">Edit</button>
+                                        class="text-blue-600 hover:text-blue-800 font-medium cursor-pointer">Edit</button>
                                 @else
                                     <button type="button" data-modal-target="view-absence-modal-{{ $absence->id }}"
                                         data-modal-toggle="view-absence-modal-{{ $absence->id }}"
-                                        class="text-gray-500">Lihat</button>
+                                        class="text-gray-600 hover:text-gray-900 font-medium cursor-pointer">Lihat</button>
                                 @endif
                             </td>
 
 
 
                         </tr>
+
+                        @php
+                            $canEditAbsence =
+                                $absence->validation_status === 'menunggu' &&
+                                auth('admins')->user()?->can_do(\App\Support\Capabilities::ABSENCE_MANAGE);
+                        @endphp
 
                         <x-edit-modal id="edit-absence-modal-{{ $absence->id }}" title="Detail Kehadiran"
                             method="PUT" :action="route('admin.absence.update', $absence->id)">
@@ -210,8 +217,8 @@
                                         class="block mb-1.5 text-2xs uppercase tracking-wider font-bold text-gray-500">
                                         Status Kehadiran
                                     </label>
-                                    <select id="status-{{ $absence->id }}" name="status"
-                                        class="w-full px-3 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all cursor-pointer shadow-sm">
+                                    <select id="status-{{ $absence->id }}" name="status" @disabled(!$canEditAbsence)
+                                        class="w-full px-3 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm {{ $canEditAbsence ? 'cursor-pointer' : 'cursor-not-allowed bg-gray-50' }}">
 
                                         @foreach (['hadir', 'terlambat', 'izin', 'sakit', 'alpha'] as $status)
                                             <option value="{{ $status }}"
@@ -229,8 +236,8 @@
                                         class="block mb-1.5 text-2xs uppercase tracking-wider font-bold text-gray-500">
                                         validasi status kehadiran
                                     </label>
-                                    <select id="validation_status-{{ $absence->id }}" name="validation_status"
-                                        class="w-full px-3 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all cursor-pointer shadow-sm">
+                                    <select id="validation_status-{{ $absence->id }}" name="validation_status" @disabled(!$canEditAbsence)
+                                        class="w-full px-3 py-2.5 text-sm font-medium text-gray-700 bg-white border border-gray-200 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 outline-none transition-all shadow-sm {{ $canEditAbsence ? 'cursor-pointer' : 'cursor-not-allowed bg-gray-50' }}">
 
                                         @foreach (['menunggu', 'disetujui', 'ditolak'] as $validation_status)
                                             <option value="{{ $validation_status }}"
@@ -242,6 +249,14 @@
                                     </select>
                                 </div>
                             </x-slot:body>
+                            @unless ($canEditAbsence)
+                                <x-slot:footer>
+                                    <button type="button" data-modal-hide="edit-absence-modal-{{ $absence->id }}"
+                                        class="px-6 py-2.5 text-sm font-bold text-gray-500 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all cursor-pointer">
+                                        Tutup
+                                    </button>
+                                </x-slot:footer>
+                            @endunless
                         </x-edit-modal>
                     @endforeach
                 </tbody>
@@ -288,3 +303,4 @@
         </div>
     </div>
 </x-admin-layout>
+

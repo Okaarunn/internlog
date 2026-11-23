@@ -13,10 +13,13 @@ class AdminSeeder extends Seeder
      */
     public function run(): void
     {
-        Admin::create([
-            'name' => 'Yeremia Wijaya',
-            'username' => 'yeremia',
-            'password' => Hash::make('adminyeremia'),
-        ]);
+        Admin::updateOrCreate(
+            ['username' => 'yeremia'],
+            [
+                'name' => 'Yeremia Wijaya',
+                'password' => Hash::make('adminyeremia'),
+                'role' => Admin::ROLE_SUPERADMIN,
+            ]
+        );
     }
 }

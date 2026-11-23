@@ -10,7 +10,8 @@
         {{-- filter --}}
         <div class="bg-white rounded-xl w-full shadow-sm p-4 mb-6 border border-gray-100">
             <div class="flex items-start gap-2 text-gray-600 mb-3">
-                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                    aria-hidden="true">
                     <path fill="none" stroke="#145EFC" stroke-width="1.5"
                         d="M19 3H5c-1.414 0-2.121 0-2.56.412S2 4.488 2 5.815v.69c0 1.037 0 1.556.26 1.986s.733.698 1.682 1.232l2.913 1.64c.636.358.955.537 1.183.735c.474.411.766.895.898 1.49c.064.284.064.618.064 1.285v2.67c0 .909 0 1.364.252 1.718c.252.355.7.53 1.594.88c1.879.734 2.818 1.101 3.486.683S15 19.452 15 17.542v-2.67c0-.666 0-1 .064-1.285a2.68 2.68 0 0 1 .899-1.49c.227-.197.546-.376 1.182-.735l2.913-1.64c.948-.533 1.423-.8 1.682-1.23c.26-.43.26-.95.26-1.988v-.69c0-1.326 0-1.99-.44-2.402C21.122 3 20.415 3 19 3Z" />
                 </svg>
@@ -30,7 +31,8 @@
                 {{-- Search Input (Berdasarkan Nama/NIN) --}}
                 <div class="relative w-full ">
                     <div class="absolute inset-y-0 left-0 flex items-center pl-3 pointer-events-none">
-                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                            aria-hidden="true">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                 d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                         </svg>
@@ -64,7 +66,7 @@
         </div>
 
         {{-- table --}}
-        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-hidden">
+        <div class="bg-white rounded-xl shadow-sm border border-gray-100 overflow-x-auto">
             <table class="w-full text-sm text-left">
                 <thead class="bg-gray-50 text-gray-500 uppercase text-xs table-fixed">
                     <tr>
@@ -73,6 +75,7 @@
                         <th class="px-6 py-3">tanggal mulai</th>
                         <th class="px-6 py-3">tanggal selesai</th>
                         <th class="px-6 py-3">keterangan</th>
+                        <th class="px-6 py-3">lampiran</th>
                         <th class="px-6 py-3">status</th>
                         <th class="px-6 py-3">Dicatat oleh</th>
                         <th class="px-6 py-3">aksi</th>
@@ -116,6 +119,24 @@
 
                             {{-- notes --}}
                             <td class="px-6 py-4">{{ $permission->reason ?? '-' }} </td>
+
+                            {{-- attachment --}}
+                            <td class="px-6 py-4">
+                                @if ($permission->hasAttachment())
+                                    <a href="{{ route('admin.permission.attachment', $permission->id) }}"
+                                        class="inline-flex items-center gap-1.5 text-blue-600 hover:text-blue-800 font-medium underline underline-offset-2">
+                                        <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor"
+                                            stroke-width="1.6" viewBox="0 0 24 24" aria-hidden="true">
+                                            <path stroke-linecap="round" stroke-linejoin="round"
+                                                d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13" />
+                                        </svg>
+                                        <span class="truncate max-w-[9rem]">{{ $permission->attachment_name }}</span>
+                                    </a>
+                                    <span class="block text-xs text-gray-400 mt-0.5">{{ $permission->attachmentSizeLabel() }}</span>
+                                @else
+                                    <span class="text-gray-400">-</span>
+                                @endif
+                            </td>
 
                             {{-- status --}}
                             <td class="px-6 py-4">
@@ -247,37 +268,68 @@
                                         </p>
                                     </div>
                                 </div>
+
+                                {{-- attachment preview --}}
+                                <div>
+                                    <p class="block text-[14px] font-normal text-black mb-3">
+                                        Lampiran
+                                    </p>
+
+                                    @if ($permission->hasAttachment())
+                                        <a href="{{ route('admin.permission.attachment', $permission->id) }}"
+                                            class="flex items-center gap-3 w-full bg-gray-100 rounded-xl p-3 hover:bg-gray-200 transition-colors">
+                                            <svg class="w-5 h-5 shrink-0 text-gray-500" fill="none"
+                                                stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"
+                                                aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round"
+                                                    d="M18.375 12.739l-7.693 7.693a4.5 4.5 0 0 1-6.364-6.364l10.94-10.94A3 3 0 1 1 19.5 7.372L8.552 18.32m.009-.01-.01.01m5.699-9.941-7.81 7.81a1.5 1.5 0 0 0 2.112 2.13" />
+                                            </svg>
+                                            <span class="min-w-0 flex-1">
+                                                <span
+                                                    class="block text-[14px] text-gray-800 truncate">{{ $permission->attachment_name }}</span>
+                                                <span
+                                                    class="block text-xs text-gray-500">{{ $permission->attachmentSizeLabel() }}</span>
+                                            </span>
+                                            <span class="text-xs font-semibold text-blue-600 shrink-0">Unduh</span>
+                                        </a>
+                                    @else
+                                        <p class="text-[14px] text-gray-400">Peserta tidak melampirkan berkas.</p>
+                                    @endif
+                                </div>
                             </x-slot:body>
                             <x-slot:footer>
                                 <div class="flex justify-end items-center gap-3 w-full">
                                     {{-- Tombol Tutup --}}
                                     <button type="button"
                                         data-modal-hide="edit-permission-modal-{{ $permission->id }}"
-                                        class="px-6 py-2.5 text-sm font-bold text-gray-500 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all">
+                                        class="px-6 py-2.5 text-sm font-bold text-gray-500 bg-white border border-gray-200 rounded-xl hover:bg-gray-50 transition-all cursor-pointer">
                                         Tutup
                                     </button>
 
-                                    {{-- Tombol Tolak --}}
-                                    <button type="submit" name="status" value="rejected" @disabled($permission->status !== 'pending')
-                                        class="flex items-center gap-2 px-6 py-2.5 text-sm font-bold {{ $permission->status !== 'pending' ? 'text-gray-400 bg-gray-100 border-gray-200 cursor-not-allowed' : 'text-red-500 bg-white border-red-200 hover:bg-red-50' }} border rounded-xl transition-all">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        Ditolak
-                                    </button>
+                                    @can_do(\App\Support\Capabilities::PERMISSION_DECIDE)
+                                        {{-- Tombol Tolak --}}
+                                        <button type="submit" name="status" value="rejected" @disabled($permission->status !== 'pending')
+                                            class="flex items-center gap-2 px-6 py-2.5 text-sm font-bold {{ $permission->status !== 'pending' ? 'text-gray-400 bg-gray-100 border-gray-200 cursor-not-allowed' : 'text-red-500 bg-white border-red-200 hover:bg-red-50 cursor-pointer' }} border rounded-xl transition-all">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"
+                                                aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M10 14l2-2m0 0l2-2m-2 2l-2-2m2 2l2 2m7-2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Ditolak
+                                        </button>
 
-                                    {{-- Tombol Setujui --}}
-                                    <button type="submit" name="status" value="approved"
-                                        @disabled($permission->status !== 'pending')
-                                        class="flex items-center gap-2 px-6 py-2.5 text-sm font-bold {{ $permission->status !== 'pending' ? 'text-gray-400 bg-gray-300 cursor-not-allowed' : 'text-white bg-green-500 hover:bg-green-600 shadow-lg shadow-green-100 active:scale-95' }} rounded-xl transition-all">
-                                        <svg class="w-4 h-4" fill="none" stroke="currentColor"
-                                            viewBox="0 0 24 24">
-                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                        </svg>
-                                        Disetujui
-                                    </button>
+                                        {{-- Tombol Setujui --}}
+                                        <button type="submit" name="status" value="approved"
+                                            @disabled($permission->status !== 'pending')
+                                            class="flex items-center gap-2 px-6 py-2.5 text-sm font-bold {{ $permission->status !== 'pending' ? 'text-gray-400 bg-gray-300 cursor-not-allowed' : 'text-white bg-green-500 hover:bg-green-600 shadow-lg shadow-green-100 active:scale-95 cursor-pointer' }} rounded-xl transition-all">
+                                            <svg class="w-4 h-4" fill="none" stroke="currentColor"
+                                                viewBox="0 0 24 24" aria-hidden="true">
+                                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                    d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                            </svg>
+                                            Disetujui
+                                        </button>
+                                    @end_can_do
 
                                 </div>
                             </x-slot:footer>
@@ -285,7 +337,7 @@
                         </x-edit-modal>
                         @empty
                             <tr>
-                                <td colspan="8" class="px-6 py-12 text-center text-gray-500">
+                                <td colspan="9" class="px-6 py-12 text-center text-gray-500">
                                     <div class="flex flex-col items-center">
                                         <svg class="w-12 h-12 text-gray-300 mb-4" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">

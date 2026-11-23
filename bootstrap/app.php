@@ -17,6 +17,7 @@ return Application::configure(basePath: dirname(__DIR__))
         $middleware->alias([
             'prevent.back' => \App\Http\Middleware\PreventBackHistory::class,
             'admin.auth'   => \App\Http\Middleware\AdminAuth::class,
+            'capability'   => \App\Http\Middleware\EnsureCapability::class,
         ]);
     })
     ->withSchedule(function (Schedule $schedule) {
