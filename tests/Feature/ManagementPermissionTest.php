@@ -47,6 +47,32 @@ class ManagementPermissionTest extends TestCase
         $this->assertCount(1, $permissionsInView);
     }
 
+    public function test_nama_admin_yang_dihapus_soft_delete_tetap_muncul_di_histori_persetujuan(): void
+    {
+        $this->actingAs($this->admin, 'admins');
+        $reviewer = $this->createStaffAdmin([
+            'name' => 'Admin Pengulas',
+            'username' => 'admin.pengulas',
+        ]);
+
+        PermissionRequest::create([
+            'intern_id' => $this->intern->id,
+            'approved_by' => $reviewer->id,
+            'approved_at' => now(),
+            'start_date' => '2026-05-20',
+            'end_date' => '2026-05-21',
+            'type' => 'sakit',
+            'reason' => 'Demam tinggi',
+            'status' => 'approved',
+        ]);
+
+        $reviewer->delete();
+
+        $this->get(route('admin.permission'))
+            ->assertOk()
+            ->assertSee('Admin Pengulas');
+    }
+
     public function test_admin_bisa_mencari_perizinan_berdasarkan_nama_peserta(): void
     {
         $this->actingAs($this->admin, 'admins');

@@ -61,7 +61,7 @@ class PermissionRequest extends Model
 
     public function approvedBy(): BelongsTo
     {
-        return $this->belongsTo(Admin::class, 'approved_by');
+        return $this->belongsTo(Admin::class, 'approved_by')->withTrashed();
     }
 
     public function absences()
