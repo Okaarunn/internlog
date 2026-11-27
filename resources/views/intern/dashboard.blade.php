@@ -66,36 +66,53 @@
             </div>
         @endif
 
+        {{-- GPS Alert --}}
+        <div id="gps-alert" class="hidden bg-[#FFF3ED] border border-[#F54900] rounded-xl p-4 mb-4">
+            <div class="flex items-center gap-2">
+                <svg class="w-5 h-5 text-[#F54900]" xmlns="http://www.w3.org/2000/svg" fill="none"
+                    viewBox="0 0 24 24" stroke-width="1.5" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round"
+                        d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" />
+                </svg>
+                <span class="text-[#F54900] text-sm font-semibold" id="gps-alert-title">
+                    Anda berada di luar area absensi
+                </span>
+            </div>
+            <p id="gps-alert-message" class="text-[#9A3412] text-sm mt-1">
+                Anda harus berada dalam radius 100 meter dari perusahaan untuk melakukan absensi.
+            </p>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
 
             {{-- Check In --}}
-            @if ($internshipEnded)
+            @if ($internshipEnded || $moreThanEndTimeDepartment || $todayAbsence)
                 <button type="button" disabled
                     class="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-white text-[0.9rem] font-semibold bg-[#6B7280] opacity-40 cursor-not-allowed">
-                @elseif ($moreThanEndTimeDepartment)
-                    <button type="button" disabled
-                        class="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-white text-[0.9rem] font-semibold bg-[#6B7280] opacity-40 cursor-not-allowed">
-                    @elseif ($todayAbsence)
-                        <button type="button" disabled
-                            class="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-white text-[0.9rem] font-semibold bg-[#145EFC] opacity-40 cursor-not-allowed">
-                        @else
-                            <button type="button"
-                                onclick="document.getElementById('checkin-modal').classList.remove('hidden')"
-                                class="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-white text-[0.9rem] font-semibold bg-[#145EFC] hover:bg-[#0F4FDB] shadow-[0_2px_8px_rgba(20,94,252,0.25)] transition-all cursor-pointer">
-            @endif
-            <svg class="w-[18px] h-[18px]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
-                stroke-width="1.5" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round"
-                    d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
-            </svg>
-            @if ($internshipEnded)
-                Magang Selesai
-            @elseif ($moreThanEndTimeDepartment)
-                Jam Kerja Berakhir
+                    <svg class="w-[18px] h-[18px]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+                    </svg>
+                    @if ($internshipEnded)
+                        Magang Selesai
+                    @elseif ($moreThanEndTimeDepartment)
+                        Jam Kerja Berakhir
+                    @else
+                        Sudah Absen
+                    @endif
+                </button>
             @else
-                {{ $todayAbsence ? 'Sudah Absen' : 'Absen Masuk' }}
+                <button type="button" id="checkin-button" disabled onclick="openCheckinModal()"
+                    class="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-white text-[0.9rem] font-semibold bg-[#145EFC] opacity-40 cursor-not-allowed transition-all">
+                    <svg class="w-[18px] h-[18px]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
+                        stroke-width="1.5" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round"
+                            d="M15.75 9V5.25A2.25 2.25 0 0 0 13.5 3h-6a2.25 2.25 0 0 0-2.25 2.25v13.5A2.25 2.25 0 0 0 7.5 21h6a2.25 2.25 0 0 0 2.25-2.25V15M12 9l-3 3m0 0 3 3m-3-3h12.75" />
+                    </svg>
+                    <span id="checkin-button-text">Memeriksa lokasi...</span>
+                </button>
             @endif
-            </button>
 
             {{-- Check Out --}}
             @if ($internshipEnded)
@@ -109,9 +126,8 @@
                     <button type="button" disabled
                         class="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-white text-[0.9rem] font-semibold bg-[#02A740] opacity-40 cursor-not-allowed">
                     @else
-                        <button type="button"
-                            onclick="document.getElementById('checkout-modal').classList.remove('hidden')"
-                            class="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-white text-[0.9rem] font-semibold bg-[#02A740] hover:bg-[#028A35] shadow-[0_2px_8px_rgba(2,167,64,0.25)] transition-all cursor-pointer">
+                        <button type="button" id="checkout-button" disabled onclick="openCheckoutModal()"
+                            class="w-full flex items-center justify-center gap-2.5 py-3.5 rounded-xl text-white text-[0.9rem] font-semibold bg-[#02A740] opacity-40 cursor-not-allowed transition-all">
             @endif
             <svg class="w-[18px] h-[18px]" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"
                 stroke-width="1.5" stroke="currentColor">
@@ -568,6 +584,145 @@
         function selectOption(name, value) {
             document.getElementById('input-' + name).value = value;
         }
+
+
+        const officeLatitude = @json((float) config('attendance.latitude'));
+        const officeLongitude = @json((float) config('attendance.longitude'));
+        const attendanceRadius = @json((float) config('attendance.radius', 100));
+
+        const checkinButton = document.getElementById('checkin-button');
+        const checkinButtonText = document.getElementById('checkin-button-text');
+        const checkoutButton = document.getElementById('checkout-button');
+        const gpsAlert = document.getElementById('gps-alert');
+        const gpsAlertMessage = document.getElementById('gps-alert-message');
+        const gpsAlertTitle = document.getElementById('gps-alert-title');
+
+        function calculateDistance(lat1, lon1, lat2, lon2) {
+            const earthRadius = 6371000;
+            const dLat = (lat2 - lat1) * Math.PI / 180;
+            const dLon = (lon2 - lon1) * Math.PI / 180;
+
+            const a =
+                Math.sin(dLat / 2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) *
+                Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon / 2) ** 2;
+
+            const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+            return earthRadius * c;
+        }
+
+        function setButtonAvailability(button, enabled, hoverClass) {
+            if (!button) return;
+
+            button.disabled = !enabled;
+            button.classList.toggle('opacity-40', !enabled);
+            button.classList.toggle('cursor-not-allowed', !enabled);
+            button.classList.toggle('opacity-100', enabled);
+            button.classList.toggle('cursor-pointer', enabled);
+
+            if (hoverClass) {
+                button.classList.toggle(hoverClass, enabled);
+            }
+        }
+
+        function updateAttendanceUI(location) {
+            if (!location || !location.ready) return;
+
+            const distance = calculateDistance(
+                officeLatitude,
+                officeLongitude,
+                location.latitude,
+                location.longitude
+            );
+
+            window.attendanceLocation.distance = distance;
+            const insideArea = distance <= attendanceRadius;
+
+            if (gpsAlert) {
+                gpsAlert.classList.toggle('hidden', insideArea);
+
+                if (!insideArea && gpsAlertMessage) {
+                    const formattedDistance = distance >= 1000 ?
+                        `${(distance / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} km` :
+                        `${Math.round(distance)} meter`;
+
+                    gpsAlertTitle.textContent = 'Anda berada di luar area absensi';
+                    gpsAlertMessage.textContent =
+                        `Lokasi Anda berjarak sekitar ${formattedDistance} dari perusahaan. ` +
+                        `Anda harus berada dalam radius ${attendanceRadius} meter untuk melakukan absensi.`;
+                }
+            }
+
+            setButtonAvailability(checkinButton, insideArea, 'hover:bg-[#0F4FDB]');
+            setButtonAvailability(checkoutButton, insideArea, 'hover:bg-[#028A35]');
+
+            if (checkinButtonText) {
+                checkinButtonText.textContent = insideArea ?
+                    `Absen Masuk` :
+                    `Di luar area`;
+            }
+        }
+
+        function handleGpsError() {
+            if (gpsAlert) {
+                gpsAlert.classList.remove('hidden');
+                if (gpsAlertTitle) {
+                    gpsAlertTitle.textContent = 'Lokasi GPS tidak tersedia';
+                }
+                if (gpsAlertMessage) {
+                    gpsAlertMessage.textContent =
+                        'Izinkan akses lokasi pada browser dan pastikan GPS perangkat aktif, lalu muat ulang halaman.';
+                }
+            }
+
+            setButtonAvailability(checkinButton, false, 'hover:bg-[#0F4FDB]');
+            setButtonAvailability(checkoutButton, false, 'hover:bg-[#028A35]');
+
+            if (checkinButtonText) {
+                checkinButtonText.textContent = 'GPS tidak tersedia';
+            }
+        }
+
+        window.addEventListener('gps-updated', () => {
+            updateAttendanceUI(window.attendanceLocation);
+        });
+
+        window.addEventListener('gps-error', handleGpsError);
+
+        // Menangani kondisi ketika GPS sudah didapat sebelum listener terpasang.
+        if (window.attendanceLocation?.ready) {
+            updateAttendanceUI(window.attendanceLocation);
+        }
+
+        function openCheckinModal() {
+            const location = window.attendanceLocation;
+
+            if (!location?.ready || location.distance == null || location.distance > attendanceRadius) {
+                return;
+            }
+
+            const latitudeInput = document.getElementById('checkin-latitude');
+            const longitudeInput = document.getElementById('checkin-longitude');
+            const modal = document.getElementById('checkin-modal');
+
+            if (latitudeInput) latitudeInput.value = location.latitude;
+            if (longitudeInput) longitudeInput.value = location.longitude;
+            if (modal) modal.classList.remove('hidden');
+        }
+
+        function openCheckoutModal() {
+            const location = window.attendanceLocation;
+
+            if (!location?.ready || location.distance == null || location.distance > attendanceRadius) {
+                return;
+            }
+
+            const modal = document.getElementById('checkout-modal');
+            if (modal) modal.classList.remove('hidden');
+        }
     </script>
+
+
 
 </x-intern-layout>

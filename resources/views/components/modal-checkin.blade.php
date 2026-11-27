@@ -15,6 +15,8 @@
         </div>
         <form class="space-y-4" method="POST" action="{{ route('checkin') }}">
             @csrf
+            <input type="hidden" name="latitude" id="checkin-latitude">
+            <input type="hidden" name="longitude" id="checkin-longitude">
             <div class="text-center mb-6">
                 <p class="text-[#6B7280] text-sm mb-2">Waktu Saat Ini</p>
                 <div class="flex items-center justify-center gap-1 font-mono">

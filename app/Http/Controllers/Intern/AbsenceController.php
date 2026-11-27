@@ -12,8 +12,13 @@ class AbsenceController extends Controller
 {
 
     // checkin
+    // checkin
     public function checkin(Request $request)
     {
+        $request->validate([
+            'latitude' => 'required|numeric|between:-90,90',
+            'longitude' => 'required|numeric|between:-180,180',
+        ]);
 
         $internId = Auth::guard('interns')->id();
         $intern = Auth::guard('interns')->user();
@@ -31,31 +36,61 @@ class AbsenceController extends Controller
             return redirect()->back()->with('error', 'Anda sudah check in hari ini');
         }
 
-        // get departement
+        // GPS validation
+        $userLat = (float) $request->latitude;
+        $userLon = (float) $request->longitude;
+
+        $officeLat = (float) config('attendance.latitude');
+        $officeLon = (float) config('attendance.longitude');
+
+        $earthRadius = 6371000;
+
+        $lat1 = deg2rad($officeLat);
+        $lat2 = deg2rad($userLat);
+
+        $deltaLat = deg2rad($userLat - $officeLat);
+        $deltaLon = deg2rad($userLon - $officeLon);
+
+        $a = sin($deltaLat / 2) ** 2 +
+            cos($lat1) * cos($lat2) *
+            sin($deltaLon / 2) ** 2;
+
+        $c = 2 * atan2(sqrt($a), sqrt(1 - $a));
+
+        $distance = $earthRadius * $c;
+
+        if ($distance > config('attendance.radius')) {
+            noty()
+                ->theme('sunset')
+                ->closeWith(['click', 'button'])
+                ->error('Anda berada di luar area absensi.');
+
+            return redirect()->back();
+        }
+
+        // Get department
         $startTime = Carbon::parse($intern->department->start_time);
         $now = now();
 
-
-        // validation and status
+        // Validation and status
         if ($now->lessThan($startTime)) {
             $status = 'hadir';
-            $validation_status = "disetujui";
+            $validation_status = 'disetujui';
         } else {
             $status = 'terlambat';
-            $validation_status = "menunggu";
+            $validation_status = 'menunggu';
         }
 
-        // create data
+        // Create data
         Absence::create([
-            'intern_id'         => $internId,
+            'intern_id' => $internId,
             'date' => today(),
-            'check_in'          => now()->format('H:i:s'),
-            'status'            => $status,
+            'check_in' => now()->format('H:i:s'),
+            'status' => $status,
             'validation_status' => $validation_status,
         ]);
 
-
-        // notification
+        // Notification
         noty()
             ->theme('sunset')
             ->closeWith(['click', 'button'])
